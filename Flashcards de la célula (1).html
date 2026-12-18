@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashcards de la célula</title>
+<meta name="claude:search" content="Tarjetas de estudio interactivas sobre la célula en español. Haz clic en una tarjeta para girarla y ver la definición, y usa los botones Anterior y Siguiente o las flechas del teclado para moverte. Diseño moderno con tarjeta centrada, barra de progreso y botón para mezclar. También conocida como flashcards de biología celular.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: una sola tarjeta centrada en pantalla; frente en degradado índigo-turquesa, reverso claro; pie fijo abajo. */
+:root{
+  --bg:#eef1fb; --bg2:#e3f6f4;
+  --ink:#1c1b3a; --muted:#5d6085;
+  --accent:#5b4bdb; --accent2:#12b5a6;
+  --surface:#ffffff; --line:#d9dcf0;
+  --font-display:"Sora",system-ui,sans-serif; --font-body:"Outfit",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12122a; --bg2:#0e2327; --ink:#eceafc; --muted:#a3a6cc; --accent:#8b7dff; --accent2:#2dd4bf; --surface:#1d1d3f; --line:#33335f; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#12122a; --bg2:#0e2327; --ink:#eceafc; --muted:#a3a6cc; --accent:#8b7dff; --accent2:#2dd4bf; --surface:#1d1d3f; --line:#33335f; color-scheme:dark;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:var(--font-body);color:var(--ink);background:linear-gradient(135deg,var(--bg),var(--bg2));display:flex;flex-direction:column;min-height:100%}
+</style>
+</head>
+<body>
+<style>
+.top{padding:28px 16px 0;text-align:center}
+.top h1{font-family:var(--font-display);font-size:clamp(1.5rem,4vw,2.1rem);letter-spacing:-.01em;text-wrap:balance}
+.top p{color:var(--muted);margin-top:6px;font-size:1rem}
+</style>
+<header class="top">
+  <h1>La célula</h1>
+  <p>Haz clic en la tarjeta para ver la definición.</p>
+</header>
+
+<style>
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px 16px}
+.progress{width:min(560px,100%);display:flex;align-items:center;gap:14px;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.95rem}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .35s ease}
+.scene{width:min(560px,100%);height:min(360px,52vh);min-height:280px;perspective:1400px}
+.card{position:relative;width:100%;height:100%;display:block;padding:0;border:0;background:none;cursor:pointer;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.8,.2,1);font:inherit;color:inherit;text-align:center}
+.card.flipped{transform:rotateY(180deg)}
+.card:focus-visible{outline:3px solid var(--accent2);outline-offset:6px;border-radius:28px}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px 30px;border-radius:26px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 20px 50px -18px rgba(60,50,160,.45)}
+.front{background:linear-gradient(140deg,var(--accent),#3a7bd5 55%,var(--accent2));color:#fff}
+.back{background:var(--surface);border:1px solid var(--line);transform:rotateY(180deg);overflow:auto;justify-content:flex-start}
+.tag{font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border-radius:99px}
+.front .tag{background:rgba(255,255,255,.22)}
+.back .tag{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.term{font-family:var(--font-display);font-weight:700;font-size:clamp(1.7rem,5.5vw,2.6rem);line-height:1.15;text-wrap:balance}
+.hint{font-size:.9rem;opacity:.85}
+.def{font-size:clamp(1rem,2.6vw,1.2rem);line-height:1.55;margin:auto 0;max-width:44ch}
+.back .term{font-size:1.15rem;color:var(--accent)}
+</style>
+<main>
+  <div class="progress" aria-live="polite">
+    <span id="count">1 / 12</span>
+    <div class="bar" role="progressbar" aria-label="Progreso" aria-valuemin="1" aria-valuemax="12" aria-valuenow="1"><i id="fill"></i></div>
+  </div>
+
+  <div class="scene">
+    <button class="card" id="card" type="button" aria-pressed="false" aria-label="Tarjeta de estudio, clic para girar">
+      <span class="face front">
+        <span class="tag" id="tagF"></span>
+        <span class="term" id="termF"></span>
+        <span class="hint">Toca para girar</span>
+      </span>
+      <span class="face back" id="backFace" aria-hidden="true">
+        <span class="tag" id="tagB"></span>
+        <span class="term" id="termB"></span>
+        <span class="def" id="def"></span>
+      </span>
+    </button>
+  </div>
+
+  <style>
+  .controls{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+  .btn{font:600 1rem var(--font-body);display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px -10px rgba(60,50,160,.5)}
+  .btn:active{transform:translateY(0)}
+  .btn:focus-visible{outline:3px solid var(--accent2);outline-offset:3px}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),#3a7bd5);border-color:transparent;color:#fff}
+  .btn.ghost{background:transparent}
+  </style>
+  <div class="controls">
+    <button class="btn" id="prev" type="button">&larr; Anterior</button>
+    <button class="btn primary" id="next" type="button">Siguiente &rarr;</button>
+    <button class="btn ghost" id="shuffle" type="button">Mezclar</button>
+  </div>
+</main>
+
+<style>
+footer{padding:18px 16px 22px;text-align:center;color:var(--muted);font-size:.95rem;border-top:1px solid var(--line)}
+footer strong{color:var(--ink);font-weight:600}
+</style>
+<footer>Creado por <strong>De la cruz Angy</strong></footer>
+
+<script>
+const cards=[
+ {t:"Célula",c:"Concepto",d:"Unidad básica estructural y funcional de todos los seres vivos. Puede ser procariota o eucariota."},
+ {t:"Membrana plasmática",c:"Estructura",d:"Capa de fosfolípidos y proteínas que rodea la célula y controla qué sustancias entran y salen (permeabilidad selectiva)."},
+ {t:"Núcleo",c:"Organelo",d:"Contiene el ADN y dirige las actividades celulares. Está rodeado por la envoltura nuclear con poros."},
+ {t:"Citoplasma",c:"Estructura",d:"Medio gelatinoso entre la membrana y el núcleo, formado por citosol y organelos, donde ocurren muchas reacciones químicas."},
+ {t:"Mitocondria",c:"Organelo",d:"Produce la mayor parte del ATP mediante la respiración celular. Se considera la central energética de la célula."},
+ {t:"Ribosoma",c:"Organelo",d:"Estructura formada por ARN y proteínas donde se sintetizan las proteínas a partir del ARN mensajero."},
+ {t:"Retículo endoplasmático rugoso",c:"Organelo",d:"Red de membranas con ribosomas adheridos. Sintetiza y modifica proteínas destinadas a la secreción o a las membranas."},
+ {t:"Retículo endoplasmático liso",c:"Organelo",d:"Red de membranas sin ribosomas. Sintetiza lípidos, metaboliza sustancias tóxicas y almacena calcio."},
+ {t:"Aparato de Golgi",c:"Organelo",d:"Pila de sacos aplanados que modifica, clasifica y empaqueta proteínas y lípidos en vesículas para enviarlos a su destino."},
+ {t:"Lisosoma",c:"Organelo",d:"Vesícula con enzimas digestivas que degrada moléculas, organelos viejos y partículas que entran a la célula."},
+ {t:"Cloroplasto",c:"Organelo vegetal",d:"Organelo de células vegetales y algas con clorofila. Realiza la fotosíntesis para convertir luz en energía química."},
+ {t:"Pared celular",c:"Estructura vegetal",d:"Cubierta rígida de celulosa fuera de la membrana en células vegetales. Da forma y protege a la célula."}
+];
+let order=cards.map((_,i)=>i), pos=0;
+const $=id=>document.getElementById(id);
+const card=$("card");
+function render(flip){
+  const c=cards[order[pos]];
+  $("tagF").textContent=c.c; $("tagB").textContent=c.c;
+  $("termF").textContent=c.t; $("termB").textContent=c.t; $("def").textContent=c.d;
+  $("count").textContent=(pos+1)+" / "+cards.length;
+  $("fill").style.width=((pos+1)/cards.length*100)+"%";
+  const bar=document.querySelector(".bar");
+  bar.setAttribute("aria-valuenow",pos+1); bar.setAttribute("aria-valuemax",cards.length);
+  $("prev").disabled=pos===0; $("next").disabled=pos===cards.length-1;
+  setFlip(!!flip);
+}
+function setFlip(v){
+  card.classList.toggle("flipped",v);
+  card.setAttribute("aria-pressed",v);
+  $("backFace").setAttribute("aria-hidden",!v);
+}
+function go(n){
+  if(n<0||n>=cards.length) return;
+  const was=card.classList.contains("flipped");
+  if(was){setFlip(false); setTimeout(()=>{pos=n;render(false)},250);}
+  else{pos=n;render(false);}
+}
+card.addEventListener("click",()=>setFlip(!card.classList.contains("flipped")));
+$("prev").addEventListener("click",()=>go(pos-1));
+$("next").addEventListener("click",()=>go(pos+1));
+$("shuffle").addEventListener("click",()=>{
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  pos=0; render(false);
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight") go(pos+1);
+  else if(e.key==="ArrowLeft") go(pos-1);
+});
+render(false);
+</script>
+</body>
+</html>
